@@ -216,3 +216,25 @@ class AuthTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "don&#x27;t match an account")
+
+    def test_failure_message_does_not_reveal_whether_the_account_exists(self):
+        User.objects.create_user("reviewer", password="ajaia-demo")
+        wrong_password = self.client.post(
+            reverse("login"), {"username": "reviewer", "password": "wrong"}
+        )
+        unknown_user = self.client.post(
+            reverse("login"), {"username": "ghost", "password": "wrong"}
+        )
+        self.assertEqual(wrong_password.status_code, 200)
+        self.assertEqual(unknown_user.status_code, 200)
+        message = "That username and password don&#x27;t match an account."
+        self.assertContains(wrong_password, message)
+        self.assertContains(unknown_user, message)
+        self.assertNotContains(unknown_user, "No account")
+        self.assertNotContains(unknown_user, "does not exist")
+
+    def test_sign_in_page_lists_review_accounts_as_copyable_rows(self):
+        page = self.client.get(reverse("login"))
+        for handle in ("rohan", "priya", "arjun"):
+            self.assertContains(page, f'data-username="{handle}"')
+        self.assertContains(page, 'class="pw-toggle"')

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Sign in · Quire{% endblock %}
 {% block body_class %}auth-page{% endblock %}
 {% block content %}
@@ -18,14 +19,15 @@
   </section>
 
   <section class="auth-main">
-    <form method="post" class="auth-card" novalidate>
+    <form method="post" class="auth-card" id="signin-form" novalidate>
       {% csrf_token %}
       <h2>Sign in</h2>
-      <p class="muted">Use one of the review accounts below.</p>
+      <p class="auth-lede">Use one of the review accounts below, or tap an account to fill the form.</p>
 
-      {% if form.non_field_errors %}
-        <div class="field-error">{{ form.non_field_errors.0 }}</div>
-      {% endif %}
+      <div class="auth-alert" id="auth-error" role="alert" {% if not form.non_field_errors %}hidden{% endif %}>
+        <strong>Sign-in failed.</strong>
+        <span id="auth-error-text">{% if form.non_field_errors %}{{ form.non_field_errors.0 }}{% endif %}</span>
+      </div>
 
       <label class="field">
         <span>{{ form.username.label }}</span>
@@ -33,24 +35,57 @@
         {% if form.username.errors %}<em class="field-error">{{ form.username.errors.0 }}</em>{% endif %}
       </label>
 
-      <label class="field">
-        <span>{{ form.password.label }}</span>
-        {{ form.password }}
+      <div class="field">
+        <label class="field-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        <div class="pw-wrap">
+          {{ form.password }}
+          <button type="button" class="pw-toggle" id="pw-toggle" aria-controls="{{ form.password.id_for_label }}" aria-pressed="false">Show</button>
+        </div>
         {% if form.password.errors %}<em class="field-error">{{ form.password.errors.0 }}</em>{% endif %}
-      </label>
+      </div>
 
       <button type="submit" class="btn btn--primary btn--block">Sign in</button>
 
       <div class="demo-accounts">
         <p class="demo-title">Review accounts</p>
-        <table>
-          <tr><th>Rohan Thakur</th><td>rohan</td><td>ajaia-demo</td></tr>
-          <tr><th>Priya Menon</th><td>priya</td><td>ajaia-demo</td></tr>
-          <tr><th>Arjun Rao</th><td>arjun</td><td>ajaia-demo</td></tr>
-        </table>
-        <p class="demo-note">Every account uses the same password. Sharing flows are easiest to check with two accounts in two browser windows.</p>
+        <ul class="demo-list">
+          <li class="demo-row">
+            <button type="button" class="demo-fill" data-username="rohan" data-password="ajaia-demo">
+              <span class="demo-who">
+                <strong>Rohan Thakur</strong>
+                <span>Owns two documents, has two shared with him</span>
+              </span>
+              <span class="demo-cred"><code>rohan</code><span class="demo-sep">·</span><code>ajaia-demo</code></span>
+            </button>
+            <button type="button" class="demo-copy" data-copy="rohan / ajaia-demo" aria-label="Copy Rohan Thakur's username and password">Copy</button>
+          </li>
+          <li class="demo-row">
+            <button type="button" class="demo-fill" data-username="priya" data-password="ajaia-demo">
+              <span class="demo-who">
+                <strong>Priya Menon</strong>
+                <span>Owns one document, can edit Rohan's</span>
+              </span>
+              <span class="demo-cred"><code>priya</code><span class="demo-sep">·</span><code>ajaia-demo</code></span>
+            </button>
+            <button type="button" class="demo-copy" data-copy="priya / ajaia-demo" aria-label="Copy Priya Menon's username and password">Copy</button>
+          </li>
+          <li class="demo-row">
+            <button type="button" class="demo-fill" data-username="arjun" data-password="ajaia-demo">
+              <span class="demo-who">
+                <strong>Arjun Rao</strong>
+                <span>Owns one document, can view Rohan's</span>
+              </span>
+              <span class="demo-cred"><code>arjun</code><span class="demo-sep">·</span><code>ajaia-demo</code></span>
+            </button>
+            <button type="button" class="demo-copy" data-copy="arjun / ajaia-demo" aria-label="Copy Arjun Rao's username and password">Copy</button>
+          </li>
+        </ul>
+        <p class="demo-note">All three accounts share the same password. Sharing flows are easiest to check with two accounts in two browser windows.</p>
       </div>
     </form>
   </section>
 </div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/login.js' %}"></script>
 {% endblock %}
