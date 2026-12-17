@@ -267,10 +267,10 @@ a { color: inherit; text-decoration: none; }
 .demo-fill {
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 1px 12px;
   text-align: left;
   font: inherit;
   background: #fdfcf8;
@@ -282,14 +282,14 @@ a { color: inherit; text-decoration: none; }
 }
 .demo-fill:hover { border-color: var(--line-strong); background: #fbf8f0; }
 .demo-fill:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-.demo-who { display: grid; line-height: 1.3; min-width: 0; }
+.demo-who { display: block; line-height: 1.3; min-width: 0; }
 .demo-who strong { font-size: 13px; font-weight: 500; }
-.demo-who span {
+.demo-desc {
+  grid-column: 1 / -1;
+  grid-row: 2;
   font-size: 11.5px;
   color: var(--ink-faint);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
 }
 .demo-cred {
   display: inline-flex;
@@ -711,7 +711,9 @@ a { color: inherit; text-decoration: none; }
   }
   .auth-card h2 { font-size: 24px; }
   .auth-lede { font-size: 13px; margin-bottom: 16px; }
-  .demo-fill { flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 11px; }
+  .demo-fill { grid-template-columns: 1fr; gap: 2px; padding: 10px 11px; }
+  .demo-cred { grid-column: 1; grid-row: 2; }
+  .demo-desc { grid-row: 3; }
   .demo-cred { font-size: 11px; }
   .demo-copy { padding: 0 9px; }
   .demo-note { font-size: 11.5px; }
