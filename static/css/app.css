@@ -557,6 +557,7 @@ a { color: inherit; text-decoration: none; }
 .save-state[data-state="saving"]::before { background: #c98a1e; animation: pulse 1s infinite; }
 .save-state[data-state="error"] { color: var(--danger); }
 .save-state[data-state="error"]::before { background: var(--danger); }
+.save-state[data-state="readonly"]::before { background: var(--line-strong); }
 @keyframes pulse { 50% { opacity: .3; } }
 
 .pill {

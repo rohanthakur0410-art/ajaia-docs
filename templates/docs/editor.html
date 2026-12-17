@@ -8,6 +8,8 @@
 {% endblock %}
 {% block content %}
 <div class="editor-shell">
+  {# Every editor page needs a token: an editor who is not the owner has no share form to borrow one from. #}
+  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
   <header class="editor-bar">
     <a class="back" href="{% url 'dashboard' %}" aria-label="Back to documents">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>

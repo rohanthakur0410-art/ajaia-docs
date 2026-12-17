@@ -97,6 +97,16 @@ class SharingTests(BaseCase):
         )
         self.assertEqual(response.status_code, 200)
 
+    def test_editor_page_carries_a_csrf_token_for_a_non_owner_editor(self):
+        # The share form is owner-only, so the page needs its own token or a
+        # Can edit recipient posts without one and gets a 403.
+        Share.objects.create(document=self.doc, user=self.editor, permission="edit")
+        self.client.force_login(self.editor)
+        page = self.client.get(reverse("document_detail", args=[self.doc.id]))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'name="csrfmiddlewaretoken"')
+        self.assertNotContains(page, 'id="share-drawer"')
+
     def test_view_only_share_cannot_save_or_share(self):
         Share.objects.create(document=self.doc, user=self.viewer, permission="view")
         self.client.force_login(self.viewer)

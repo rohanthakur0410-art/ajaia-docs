@@ -55,6 +55,8 @@
     if (editorRoot) editorRoot.hidden = true;
     var toolbar = document.getElementById("toolbar");
     if (toolbar) toolbar.hidden = true;
+    // A reader cannot save, so the header must not claim the document is saved.
+    setState("readonly", "Read only");
   }
 
   function save() {
