@@ -7,6 +7,8 @@
 <link href="https://cdn.quilljs.com/2.0.3/quill.snow.css" rel="stylesheet">
 {% endblock %}
 {% block content %}
+<div class="toast-stack toast-stack--fixed" id="toast-stack" aria-live="polite"></div>
+
 <div class="editor-shell">
   {# Every editor page needs a token: an editor who is not the owner has no share form to borrow one from. #}
   <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
@@ -26,6 +28,13 @@
       </span>
       {% if permission == 'owner' %}
         <button class="btn btn--ghost btn--sm" type="button" data-open-share>Share</button>
+        <div class="row-menu" data-row-menu>
+          <button type="button" class="row-menu-toggle" data-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Document actions">&#8943;</button>
+          <div class="row-menu-list" data-menu-list hidden>
+            <button type="button" class="row-menu-item" data-focus-title>Rename</button>
+            <button type="button" class="row-menu-item row-menu-item--danger" data-delete-url="{% url 'document_delete' document.id %}" data-doc-title="{{ document.title }}">Delete</button>
+          </div>
+        </div>
       {% endif %}
       <div class="avatar avatar--sm">{{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}</div>
     </div>
@@ -43,7 +52,9 @@
         spellcheck="false">
       <p class="sheet-meta">
         {% if document.imported_from %}Imported from {{ document.imported_from }} · {% endif %}
-        Owned by {{ document.owner.get_full_name|default:document.owner.username }} · Updated <span id="updated-at">{{ document.updated_at|date:"j M Y, H:i" }}</span>
+        Owned by {{ document.owner.get_full_name|default:document.owner.username }} ·
+        Saved <span id="last-saved" data-saved-at="{{ document.updated_at|date:'c' }}">{{ document.updated_at|timesince }} ago</span>
+        by <span id="last-editor">{% if document.last_edited_by %}{{ document.last_edited_by.get_full_name|default:document.last_edited_by.username }}{% else %}{{ document.owner.get_full_name|default:document.owner.username }}{% endif %}</span>
       </p>
 
       <div id="toolbar" class="editor-toolbar">
@@ -82,6 +93,23 @@
 </div>
 
 {% if permission == 'owner' %}
+<div class="modal" id="delete-modal" hidden>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2>Delete this document?</h2>
+      <button class="icon-btn" type="button" data-close-delete aria-label="Close">&times;</button>
+    </header>
+    <p class="confirm-body"><strong id="delete-name"></strong> will be removed for everyone it is shared with. This cannot be undone.</p>
+    <form method="post" id="delete-form" action="">
+      {% csrf_token %}
+      <footer class="modal-foot">
+        <button class="btn btn--ghost" type="button" data-close-delete>Keep it</button>
+        <button class="btn btn--danger" type="submit">Delete document</button>
+      </footer>
+    </form>
+  </div>
+</div>
+
 <div class="drawer" id="share-drawer" hidden>
   <div class="drawer-backdrop" data-close-share></div>
   <section class="drawer-panel" role="dialog" aria-label="Share document">
@@ -126,8 +154,9 @@
           <span>{{ share_form.permission.label }}</span>
           {{ share_form.permission }}
         </label>
-        <button class="btn btn--primary" type="submit">Give access</button>
+        <button class="btn btn--primary" type="submit" id="share-submit">Share as can view</button>
       </div>
+      <p class="share-explain" id="share-explain">They will be able to read this document but not change it.</p>
       <p class="form-error" id="share-error" hidden></p>
     </form>
 

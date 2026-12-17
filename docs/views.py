@@ -93,6 +93,7 @@ def dashboard(request):
             "view": view,
             "owned_count": owned.count(),
             "shared_count": shared.count(),
+            "total_count": owned.count() + shared.count(),
             "allowed_extensions": ", ".join(settings.ALLOWED_UPLOAD_EXTENSIONS),
             "max_upload_mb": settings.MAX_UPLOAD_BYTES // (1024 * 1024),
         },
@@ -104,7 +105,7 @@ def dashboard(request):
 def document_create(request):
     title = _clean_title(request.POST.get("title"), fallback="Untitled document") or "Untitled document"
     doc = Document.objects.create(
-        title=title, owner=request.user, content="<p></p>"
+        title=title, owner=request.user, content="<p></p>", last_edited_by=request.user
     )
     return redirect("document_detail", doc_id=doc.id)
 
@@ -149,7 +150,8 @@ def document_rename(request, doc_id):
         return _json_error("A document needs a title.", field="title")
     title = _clean_title(raw)
     doc.title = title
-    doc.save(update_fields=["title", "updated_at"])
+    doc.last_edited_by = request.user
+    doc.save(update_fields=["title", "updated_at", "last_edited_by"])
     return JsonResponse({"ok": True, "title": doc.title, "updated_at": doc.updated_at.isoformat()})
 
 
@@ -171,12 +173,14 @@ def document_save(request, doc_id):
     if len(html) > 2_000_000:
         return _json_error("This document is larger than the 2 MB editor limit.", 413)
     doc.content = clean_html(html)
-    doc.save(update_fields=["content", "updated_at"])
+    doc.last_edited_by = request.user
+    doc.save(update_fields=["content", "updated_at", "last_edited_by"])
     return JsonResponse(
         {
             "ok": True,
             "saved_at": doc.updated_at.isoformat(),
             "saved_label": timezone.localtime(doc.updated_at).strftime("%H:%M:%S"),
+            "editor_name": request.user.get_full_name() or request.user.username,
         }
     )
 
@@ -285,6 +289,7 @@ def upload(request):
         owner=request.user,
         content=clean_html(html),
         imported_from=name[:140],
+        last_edited_by=request.user,
     )
     return JsonResponse(
         {

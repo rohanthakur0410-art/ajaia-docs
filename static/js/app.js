@@ -259,3 +259,44 @@
     });
   }
 })();
+
+/* ---------------------------------------------------------------- title filter */
+
+(function () {
+  "use strict";
+
+  var input = document.getElementById("doc-filter");
+  if (!input) return;
+
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".doc-row-wrap"));
+  var empty = document.getElementById("filter-empty");
+  var clear = document.getElementById("clear-filter");
+
+  function apply() {
+    var term = input.value.trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function (row) {
+      var titleEl = row.querySelector("[data-title]");
+      var title = titleEl ? titleEl.textContent.toLowerCase() : "";
+      var match = !term || title.indexOf(term) !== -1;
+      row.hidden = !match;
+      if (match) shown += 1;
+    });
+    if (empty) empty.hidden = shown !== 0 || !term;
+  }
+
+  input.addEventListener("input", apply);
+  if (clear) {
+    clear.addEventListener("click", function () {
+      input.value = "";
+      apply();
+      input.focus();
+    });
+  }
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "/" && document.activeElement !== input) {
+      event.preventDefault();
+      input.focus();
+    }
+  });
+})();

@@ -23,6 +23,45 @@
     stateEl.textContent = label;
   }
 
+  function showToast(message) {
+    var stack = document.getElementById("toast-stack");
+    if (!stack) return;
+    var toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    stack.appendChild(toast);
+    window.setTimeout(function () {
+      toast.classList.add("toast--out");
+      window.setTimeout(function () { toast.remove(); }, 300);
+    }, 3200);
+  }
+
+  var savedAtEl = document.getElementById("last-saved");
+  var lastEditorEl = document.getElementById("last-editor");
+  var savedAt = savedAtEl && savedAtEl.dataset.savedAt ? new Date(savedAtEl.dataset.savedAt) : null;
+
+  function relative(ms) {
+    var seconds = Math.round(ms / 1000);
+    if (seconds < 10) return "just now";
+    if (seconds < 60) return seconds + " seconds ago";
+    var minutes = Math.round(seconds / 60);
+    if (minutes < 60) return minutes + (minutes === 1 ? " minute ago" : " minutes ago");
+    var hours = Math.round(minutes / 60);
+    if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago");
+    var days = Math.round(hours / 24);
+    return days + (days === 1 ? " day ago" : " days ago");
+  }
+
+  function renderSaved() {
+    if (!savedAtEl || !savedAt || isNaN(savedAt.getTime())) return;
+    savedAtEl.textContent = relative(Date.now() - savedAt.getTime());
+  }
+
+  if (savedAtEl) {
+    renderSaved();
+    window.setInterval(renderSaved, 15000);
+  }
+
   var quill = null;
   var pending = false;
   var saving = false;
@@ -89,6 +128,13 @@
         dirty = false;
         setState("saved", "Saved " + result.data.saved_label);
         if (updatedEl) updatedEl.textContent = "just now";
+        if (result.data.saved_at) {
+          savedAt = new Date(result.data.saved_at);
+          renderSaved();
+        }
+        if (lastEditorEl && result.data.editor_name) {
+          lastEditorEl.textContent = result.data.editor_name;
+        }
       })
       .catch(function (error) {
         setState("error", "Not saved");
@@ -184,6 +230,25 @@
   var shareForm = document.getElementById("share-form");
   var shareError = document.getElementById("share-error");
   var people = document.getElementById("people");
+  var shareSubmit = document.getElementById("share-submit");
+  var shareExplain = document.getElementById("share-explain");
+  var permissionSelect = shareForm ? shareForm.querySelector("select[name=permission]") : null;
+
+  function syncShareLevel() {
+    if (!permissionSelect) return;
+    var editing = permissionSelect.value === "edit";
+    if (shareSubmit) shareSubmit.textContent = editing ? "Share as can edit" : "Share as can view";
+    if (shareExplain) {
+      shareExplain.textContent = editing
+        ? "They will be able to change this document, and their saves will show as the last edit."
+        : "They will be able to read this document but not change it.";
+    }
+  }
+
+  if (permissionSelect) {
+    permissionSelect.addEventListener("change", syncShareLevel);
+    syncShareLevel();
+  }
 
   function showShareError(message) {
     shareError.textContent = message;
@@ -246,6 +311,14 @@
         })
           .then(function (response) {
             if (!response.ok) throw new Error();
+            return response.json();
+          })
+          .then(function (data) {
+            var who = li.querySelector("strong");
+            showToast(
+              (who ? who.textContent : "That person") +
+              " can now " + (data.permission === "Can edit" ? "edit" : "view") + " this document"
+            );
           })
           .catch(function () {
             showShareError("Couldn't change that access level.");
@@ -277,6 +350,11 @@
         }
         people.appendChild(personRow(result.data.share));
         shareForm.reset();
+        syncShareLevel();
+        showToast(
+          "Document shared with " + result.data.share.name +
+          " as " + result.data.share.permission.toLowerCase()
+        );
       })
       .catch(function (error) {
         showShareError(error.message || "That share didn't work.");
@@ -285,4 +363,43 @@
         button.disabled = false;
       });
   });
+})();
+
+/* document menu in the editor header */
+(function () {
+  "use strict";
+  var toggle = document.querySelector(".editor-bar-end [data-menu-toggle]");
+  if (!toggle) return;
+  var list = toggle.parentElement.querySelector("[data-menu-list]");
+  function close() { list.hidden = true; toggle.setAttribute("aria-expanded", "false"); }
+  toggle.addEventListener("click", function (event) {
+    event.stopPropagation();
+    list.hidden = !list.hidden;
+    toggle.setAttribute("aria-expanded", list.hidden ? "false" : "true");
+  });
+  document.addEventListener("click", close);
+  document.addEventListener("keydown", function (event) { if (event.key === "Escape") close(); });
+  var rename = list.querySelector("[data-focus-title]");
+  var titleInput = document.getElementById("doc-title");
+  if (rename && titleInput) {
+    rename.addEventListener("click", function (event) {
+      event.stopPropagation(); close(); titleInput.focus(); titleInput.select();
+    });
+  }
+  var deleteButton = list.querySelector("[data-delete-url]");
+  var modal = document.getElementById("delete-modal");
+  var form = document.getElementById("delete-form");
+  var nameEl = document.getElementById("delete-name");
+  if (deleteButton && modal && form) {
+    deleteButton.addEventListener("click", function (event) {
+      event.stopPropagation(); close();
+      form.setAttribute("action", deleteButton.dataset.deleteUrl);
+      if (nameEl) nameEl.textContent = deleteButton.dataset.docTitle || "This document";
+      modal.hidden = false;
+    });
+    document.querySelectorAll("[data-close-delete]").forEach(function (b) {
+      b.addEventListener("click", function () { modal.hidden = true; });
+    });
+    modal.addEventListener("click", function (event) { if (event.target === modal) modal.hidden = true; });
+  }
 })();

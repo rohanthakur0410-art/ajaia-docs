@@ -49,10 +49,18 @@
           {% if rows %}{{ rows|length }} document{{ rows|length|pluralize }}{% else %}Nothing here yet{% endif %}
         </p>
       </div>
-      <form method="post" action="{% url 'document_create' %}" class="head-action">
-        {% csrf_token %}
-        <button class="btn btn--primary" type="submit">New document</button>
-      </form>
+      <div class="head-tools">
+        {% if rows %}
+          <label class="filter">
+            <span class="sr-only">Filter documents by title</span>
+            <input type="search" id="doc-filter" placeholder="Filter by title" autocomplete="off" spellcheck="false">
+          </label>
+        {% endif %}
+        <form method="post" action="{% url 'document_create' %}" class="head-action">
+          {% csrf_token %}
+          <button class="btn btn--primary" type="submit">New document</button>
+        </form>
+      </div>
     </header>
 
     {% if messages %}
@@ -93,14 +101,37 @@
       </ul>
     {% else %}
       <div class="empty">
-        <h2>{% if view == 'shared' %}No one has shared a document with you yet{% else %}Start with a blank page{% endif %}</h2>
-        <p>{% if view == 'shared' %}Ask a teammate to share one, or write your own.{% else %}Create a document, or import a .txt, .md or .docx file to get going.{% endif %}</p>
-        <form method="post" action="{% url 'document_create' %}">
-          {% csrf_token %}
-          <button class="btn btn--primary" type="submit">New document</button>
-        </form>
+        {% if view == 'shared' %}
+          <h2>Nothing shared with you yet</h2>
+          <p>When someone gives you access to a document, it appears here. Documents you write yourself live under Owned by me.</p>
+          <div class="empty-actions">
+            <a class="btn btn--ghost" href="?view=owned">See my documents</a>
+            <a class="btn btn--ghost" href="?view=all">All documents</a>
+          </div>
+        {% elif view == 'owned' %}
+          <h2>You don't own any documents yet</h2>
+          <p>Anything you create or import belongs to you, and only you can rename or delete it.</p>
+          <div class="empty-actions">
+            <form method="post" action="{% url 'document_create' %}">
+              {% csrf_token %}
+              <button class="btn btn--primary" type="submit">New document</button>
+            </form>
+            <button class="btn btn--ghost" type="button" data-open-upload>Import a file</button>
+          </div>
+        {% else %}
+          <h2>No documents yet</h2>
+          <p>Create a blank document, or import a .txt, .md or .docx file and it becomes editable straight away.</p>
+          <div class="empty-actions">
+            <form method="post" action="{% url 'document_create' %}">
+              {% csrf_token %}
+              <button class="btn btn--primary" type="submit">New document</button>
+            </form>
+            <button class="btn btn--ghost" type="button" data-open-upload>Import a file</button>
+          </div>
+        {% endif %}
       </div>
     {% endif %}
+    <p class="filter-empty" id="filter-empty" hidden>No documents match that title. <button type="button" class="link-btn" id="clear-filter">Clear the filter</button></p>
   </main>
 </div>
 

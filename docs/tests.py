@@ -97,6 +97,43 @@ class SharingTests(BaseCase):
         )
         self.assertEqual(response.status_code, 200)
 
+    def test_owner_editor_page_offers_document_actions_and_recipients_do_not(self):
+        self.client.force_login(self.owner)
+        page = self.client.get(reverse("document_detail", args=[self.doc.id]))
+        self.assertContains(page, "data-delete-url")
+        self.assertContains(page, "Document actions")
+
+        Share.objects.create(document=self.doc, user=self.editor, permission="edit")
+        self.client.force_login(self.editor)
+        page = self.client.get(reverse("document_detail", args=[self.doc.id]))
+        self.assertNotContains(page, "data-delete-url")
+        self.assertNotContains(page, "Document actions")
+
+    def test_last_edited_by_records_whoever_saved(self):
+        Share.objects.create(document=self.doc, user=self.editor, permission="edit")
+        self.client.force_login(self.editor)
+        response = self.client.post(
+            reverse("document_save", args=[self.doc.id]),
+            data='{"html": "<p>edited by a recipient</p>"}',
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["editor_name"], "editor")
+        self.doc.refresh_from_db()
+        self.assertEqual(self.doc.last_edited_by, self.editor)
+        page = self.client.get(reverse("document_detail", args=[self.doc.id]))
+        self.assertContains(page, "last-editor")
+
+    def test_empty_states_are_specific(self):
+        lonely = User.objects.create_user("lonely", password="pw-test-123")
+        self.client.force_login(lonely)
+        page = self.client.get(reverse("dashboard"))
+        self.assertContains(page, "No documents yet")
+        page = self.client.get(reverse("dashboard") + "?view=shared")
+        self.assertContains(page, "Nothing shared with you yet")
+        page = self.client.get(reverse("dashboard") + "?view=owned")
+        self.assertContains(page, "You don't own any documents yet")
+
     def test_editor_page_carries_a_csrf_token_for_a_non_owner_editor(self):
         # The share form is owner-only, so the page needs its own token or a
         # Can edit recipient posts without one and gets a 403.
