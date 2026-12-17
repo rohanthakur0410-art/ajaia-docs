@@ -2,7 +2,7 @@
 
 ## Tools used
 
-- **Claude (Anthropic) as a coding agent** with filesystem and shell access, working in the repository directly: writing files, running the Django test suite, starting the dev server and exercising routes over HTTP.
+- **An AI coding agent with filesystem and shell access**, working directly in the repository: writing files, running the Django test suite, starting the development server and exercising the routes over HTTP.
 - **The same agent driving a cloud browser** for the parts that live outside the repo: authorising the git push on the GitHub account and configuring the Render web service.
 - **No AI code-completion inside an editor.** There was no IDE in the loop; the agent wrote whole files and verified them by running them.
 
