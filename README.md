@@ -7,7 +7,7 @@ A small document editor: create a document, write in it with real formatting, im
 ## What it does
 
 - Create, rename, edit, and reopen documents. Autosave runs as you type, from the first keystroke on a brand-new document; `Ctrl/Cmd + S` forces a save.
-- Rename or delete any document you own straight from the dashboard list, through a small menu on the right of each row. Deleting asks for confirmation. Shared documents show no such menu.
+- Rename or delete any document you own straight from the dashboard list, through a small menu on the right of each row. Deleting asks for confirmation. Shared documents show no such menu. Inside a document, anyone with edit access can change the title in place; only the owner can delete.
 - Rich text: headings, bold, italic, underline, bulleted and numbered lists, quotes, links, clear formatting.
 - Import `.txt`, `.md` (`.markdown`) and `.docx` into a new editable document. Formatting the importer understands is kept: Markdown headings, lists, quotes, bold/italic, and Word heading styles, bullet and numbered lists, bold/italic/underline runs.
 - Sharing: every document has one owner. The owner grants another account "Can view" or "Can edit", can change that level, and can revoke it. The dashboard separates **Owned by me** from **Shared with me**.
@@ -55,7 +55,7 @@ Open http://127.0.0.1:8000 and sign in with one of the accounts above.
 python manage.py test docs
 ```
 
-19 tests cover the document lifecycle, sanitising saved HTML, share permissions in both directions, import of Markdown and Word files, rejection of unsupported and empty uploads, sign-in, row-level rename and delete permissions, and that the failure message never reveals whether an account exists.
+23 tests cover the document lifecycle, sanitising saved HTML, share permissions in both directions, import of Markdown and Word files, rejection of unsupported and empty uploads, sign-in and its labelled review-account cards, row-level rename and delete permissions, the last-edited-by attribution, the three empty states, the CSRF token a non-owner editor needs to save, and that the failure message never reveals whether an account exists.
 
 ## Configuration
 

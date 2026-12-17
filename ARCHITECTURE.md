@@ -49,7 +49,7 @@ Access is answered in one place, `Document.permission_for(user)`, which returns 
 
 **Importer is a small deliberate subset.** Markdown: headings, lists, quotes, bold, italic, inline code, fenced code. Word: paragraph styles mapped to headings, bullet and numbered lists, and bold/italic/underline runs. The UI states the supported types and the 5 MB cap. Over-claiming fidelity would have been worse than a stated subset.
 
-**List-level actions belong to the owner.** Rename and delete sit on each dashboard row behind a small menu, and only for documents you own; a shared row shows no menu at all. Rename edits the title in place and saves on Enter or blur; delete opens a confirmation that names the document. The server enforces the same rule independently, so the hidden menu is convenience rather than the control.
+**List-level actions belong to the owner.** Rename and delete sit on each dashboard row behind a small menu, and only for documents you own; a shared row shows no menu at all. Rename edits the title in place and saves on Enter or blur; delete opens a confirmation that names the document. The server enforces the rules independently, so the hidden menu is convenience rather than the control: delete is refused to anyone but the owner, and rename is refused to anyone without edit access, which is why a shared editor can also retitle a document from inside it.
 
 **Sharing is owner-granted, view or edit.** No link sharing, no anonymous access, no role hierarchy. Owner can grant, change level and revoke; only the owner can. Shared documents appear in a separate "Shared with me" list with the owner named, which is the visible distinction the brief asks for.
 
@@ -69,7 +69,7 @@ Each of these is a day, not an hour, and none is scored as required.
 ## Known limits
 
 - The importer does not preserve Word tables, images, colours or font sizes.
-- Rename and delete are only reachable from the dashboard list, not from inside a document.
+- Rename and delete are reachable from the dashboard row menu and from the menu in the editor header, both owner-only; the title inside a document is editable by anyone with edit access.
 - Autosave is last-write-wins. Two people editing the same document at once will overwrite each other; there is no conflict detection or locking.
 - There is no email invitation: the owner must know the recipient's username or email.
 - No pagination on the dashboard. Fine for tens of documents, not thousands.

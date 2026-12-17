@@ -26,11 +26,11 @@ Fastest path through the sharing flow: sign in as `rohan`, open "Onboarding emai
 
 **1. Document creation and editing**
 - Create from the sidebar or the empty state; the new document opens immediately with the title in focus.
-- Rename by editing the title in the document; saves on blur or Enter.
+- Rename by editing the title in the document; saves on blur or Enter. Anyone with edit access can do this, not only the owner.
 - Rich text: headings and subheadings, bold, italic, underline, bulleted list, numbered list, blockquote, link, clear formatting.
 - Autosave 1.2 seconds after typing stops, including on a brand-new document from its first keystroke, plus `Ctrl/Cmd + S`. The header reports the real state: saved with a timestamp, saving, unsaved, or failed with a retry button.
 - Reopen any document from the dashboard; formatting comes back exactly as saved.
-- Rename or delete from the dashboard list: each owned row has a small menu on the right. Rename edits the title in place; delete asks for confirmation and names the document. Shared rows show no menu, and the server refuses both actions for anyone but the owner.
+- Rename or delete from the dashboard list: each owned row has a small menu on the right. Rename edits the title in place; delete asks for confirmation and names the document. Shared rows show no menu. The server refuses delete to anyone but the owner, and refuses rename to anyone without edit access.
 
 **2. File upload / import**
 - Import `.txt`, `.md` and `.docx` into a new editable document.
@@ -51,7 +51,7 @@ Fastest path through the sharing flow: sign in as `rohan`, open "Onboarding emai
 - The deployed instance uses Postgres so data survives restarts.
 
 **5. Product and engineering quality**
-- 19 automated tests: `python manage.py test docs`.
+- 23 automated tests: `python manage.py test docs`.
 - Validation and error handling on titles, saves, shares, and uploads, with messages a user can act on.
 - Saved HTML passes an allowlist sanitiser, so stored markup is limited to what the editor can produce.
 - Setup instructions in the README; this file and the two notes below cover the reasoning.
