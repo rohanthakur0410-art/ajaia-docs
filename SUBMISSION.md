@@ -6,7 +6,7 @@ Quire, a small document editor built on Django with a Quill rich-text editor. On
 
 - **Live app:** https://quire-docs.onrender.com
 - **Repository:** https://github.com/rohanthakur0410-art/ajaia-docs
-- **Walkthrough video:** [to be added by the candidate]
+- **Walkthrough video:** https://drive.google.com/file/d/123oBwwR45azm6B-o7R03Yjth1KHed5Bq/view
 
 ## Review accounts
 
