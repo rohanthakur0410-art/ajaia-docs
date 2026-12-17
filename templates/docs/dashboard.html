@@ -46,7 +46,7 @@
       <div>
         <h1>{% if view == 'owned' %}Owned by me{% elif view == 'shared' %}Shared with me{% else %}All documents{% endif %}</h1>
         <p class="muted">
-          {% if rows %}{{ rows|length }} document{{ rows|length|pluralize }}{% else %}Nothing here yet{% endif %}
+          {% if rows %}<span id="doc-count">{{ rows|length }} document{{ rows|length|pluralize }}</span>{% else %}Nothing here yet{% endif %}
         </p>
       </div>
       <div class="head-tools">

@@ -896,3 +896,6 @@ a { color: inherit; text-decoration: none; }
   .filter { flex: 1; }
   .filter input { width: 100%; }
 }
+
+/* hidden attribute must win over the flex layout on rows */
+.doc-row-wrap[hidden] { display: none; }

@@ -283,6 +283,12 @@
       if (match) shown += 1;
     });
     if (empty) empty.hidden = shown !== 0 || !term;
+    var counter = document.getElementById("doc-count");
+    if (counter) {
+      counter.textContent = term
+        ? shown + " of " + rows.length + " documents"
+        : rows.length + " document" + (rows.length === 1 ? "" : "s");
+    }
   }
 
   input.addEventListener("input", apply);
