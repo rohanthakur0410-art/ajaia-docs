@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Documents · Quire{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <a class="wordmark" href="{% url 'dashboard' %}">Quire</a>
+      <form method="post" action="{% url 'document_create' %}">
+        {% csrf_token %}
+        <button class="btn btn--primary btn--block" type="submit">
+          <span class="btn-plus">+</span> New document
+        </button>
+      </form>
+      <button class="btn btn--ghost btn--block" type="button" data-open-upload>Import a file</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item {% if view == 'all' %}is-active{% endif %}" href="?view=all">
+        <span>All documents</span><span class="nav-count">{{ owned_count|add:shared_count }}</span>
+      </a>
+      <a class="nav-item {% if view == 'owned' %}is-active{% endif %}" href="?view=owned">
+        <span>Owned by me</span><span class="nav-count">{{ owned_count }}</span>
+      </a>
+      <a class="nav-item {% if view == 'shared' %}is-active{% endif %}" href="?view=shared">
+        <span>Shared with me</span><span class="nav-count">{{ shared_count }}</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="avatar">{{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}</div>
+      <div class="sidebar-user">
+        <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+        <span>{{ request.user.email }}</span>
+      </div>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="link-btn">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="main-head">
+      <div>
+        <h1>{% if view == 'owned' %}Owned by me{% elif view == 'shared' %}Shared with me{% else %}All documents{% endif %}</h1>
+        <p class="muted">
+          {% if rows %}{{ rows|length }} document{{ rows|length|pluralize }}{% else %}Nothing here yet{% endif %}
+        </p>
+      </div>
+      <form method="post" action="{% url 'document_create' %}" class="head-action">
+        {% csrf_token %}
+        <button class="btn btn--primary" type="submit">New document</button>
+      </form>
+    </header>
+
+    {% if messages %}
+      <div class="toast-stack">
+        {% for message in messages %}<div class="toast">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    {% if rows %}
+      <ul class="doc-list">
+        {% for kind, doc in rows %}
+          <li>
+            <a class="doc-row" href="{% url 'document_detail' doc.id %}">
+              <div class="doc-row-main">
+                <span class="doc-title">{{ doc.title }}</span>
+                <span class="doc-preview">{{ doc.preview }}</span>
+              </div>
+              <div class="doc-row-meta">
+                <span class="badge {% if kind == 'shared' %}badge--shared{% else %}badge--owned{% endif %}">
+                  {% if kind == 'shared' %}Shared by {{ doc.owner.get_full_name|default:doc.owner.username }}{% else %}Owned{% endif %}
+                </span>
+                <time class="doc-time">{{ doc.updated_at|date:"j M, H:i" }}</time>
+              </div>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty">
+        <h2>{% if view == 'shared' %}No one has shared a document with you yet{% else %}Start with a blank page{% endif %}</h2>
+        <p>{% if view == 'shared' %}Ask a teammate to share one, or write your own.{% else %}Create a document, or import a .txt, .md or .docx file to get going.{% endif %}</p>
+        <form method="post" action="{% url 'document_create' %}">
+          {% csrf_token %}
+          <button class="btn btn--primary" type="submit">New document</button>
+        </form>
+      </div>
+    {% endif %}
+  </main>
+</div>
+
+<div class="modal" id="upload-modal" hidden>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2>Import a file</h2>
+      <button class="icon-btn" type="button" data-close-upload aria-label="Close">&times;</button>
+    </header>
+    <form id="upload-form" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label class="drop" id="drop">
+        <input type="file" name="file" id="file-input" accept=".txt,.md,.markdown,.docx">
+        <span class="drop-title">Choose a file or drop it here</span>
+        <span class="drop-note">Supported: {{ allowed_extensions }} · up to {{ max_upload_mb }} MB</span>
+      </label>
+      <p class="form-error" id="upload-error" hidden></p>
+      <footer class="modal-foot">
+        <button class="btn btn--ghost" type="button" data-close-upload>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="upload-submit">Import as document</button>
+      </footer>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/app.js' %}"></script>
+{% endblock %}

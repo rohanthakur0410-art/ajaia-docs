@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}No access · Quire{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<div class="centered-page">
+  <div class="centered-card">
+    <p class="eyebrow">403</p>
+    <h1>You don't have access to this document</h1>
+    <p class="muted">It belongs to {{ document.owner.get_full_name|default:document.owner.username }}, and they haven't shared it with you.</p>
+    <a class="btn btn--primary" href="{% url 'dashboard' %}">Back to documents</a>
+  </div>
+</div>
+{% endblock %}

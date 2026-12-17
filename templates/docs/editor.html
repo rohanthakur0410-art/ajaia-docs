@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ document.title }} · Quire{% endblock %}
+{% block body_class %}editor-page{% endblock %}
+{% block body_attrs %}data-doc-id="{{ document.id }}" data-can-edit="{% if can_edit %}1{% else %}0{% endif %}" data-save-url="{% url 'document_save' document.id %}" data-rename-url="{% url 'document_rename' document.id %}"{% endblock %}
+{% block head %}
+<link href="https://cdn.quilljs.com/2.0.3/quill.snow.css" rel="stylesheet">
+{% endblock %}
+{% block content %}
+<div class="editor-shell">
+  <header class="editor-bar">
+    <a class="back" href="{% url 'dashboard' %}" aria-label="Back to documents">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Documents
+    </a>
+
+    <div class="editor-bar-mid">
+      <span class="save-state" id="save-state" data-state="idle">All changes saved</span>
+    </div>
+
+    <div class="editor-bar-end">
+      <span class="pill pill--{{ permission }}">
+        {% if permission == 'owner' %}Owner{% elif permission == 'edit' %}Can edit{% else %}View only{% endif %}
+      </span>
+      {% if permission == 'owner' %}
+        <button class="btn btn--ghost btn--sm" type="button" data-open-share>Share</button>
+      {% endif %}
+      <div class="avatar avatar--sm">{{ request.user.first_name|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}</div>
+    </div>
+  </header>
+
+  <main class="sheet-wrap">
+    <div class="sheet">
+      <input
+        class="sheet-title"
+        id="doc-title"
+        value="{{ document.title }}"
+        maxlength="200"
+        {% if not can_edit %}readonly{% endif %}
+        aria-label="Document title"
+        spellcheck="false">
+      <p class="sheet-meta">
+        {% if document.imported_from %}Imported from {{ document.imported_from }} · {% endif %}
+        Owned by {{ document.owner.get_full_name|default:document.owner.username }} · Updated <span id="updated-at">{{ document.updated_at|date:"j M Y, H:i" }}</span>
+      </p>
+
+      <div id="toolbar" class="editor-toolbar">
+        <span class="ql-formats">
+          <select class="ql-header">
+            <option value="1">Heading</option>
+            <option value="2">Subheading</option>
+            <option selected>Body</option>
+          </select>
+        </span>
+        <span class="ql-formats">
+          <button class="ql-bold" aria-label="Bold"></button>
+          <button class="ql-italic" aria-label="Italic"></button>
+          <button class="ql-underline" aria-label="Underline"></button>
+        </span>
+        <span class="ql-formats">
+          <button class="ql-list" value="bullet" aria-label="Bulleted list"></button>
+          <button class="ql-list" value="ordered" aria-label="Numbered list"></button>
+        </span>
+        <span class="ql-formats">
+          <button class="ql-blockquote" aria-label="Quote"></button>
+          <button class="ql-link" aria-label="Link"></button>
+          <button class="ql-clean" aria-label="Clear formatting"></button>
+        </span>
+      </div>
+
+      <div id="editor" class="editor-body"></div>
+      <div id="readonly-body" class="editor-body editor-body--readonly" hidden>{{ document.content|safe }}</div>
+      <textarea id="doc-content" hidden>{{ document.content }}</textarea>
+
+      <p class="save-error" id="save-error" hidden>
+        Couldn't save. <button type="button" class="link-btn" id="retry-save">Try again</button>
+      </p>
+    </div>
+  </main>
+</div>
+
+{% if permission == 'owner' %}
+<div class="drawer" id="share-drawer" hidden>
+  <div class="drawer-backdrop" data-close-share></div>
+  <section class="drawer-panel" role="dialog" aria-label="Share document">
+    <header class="drawer-head">
+      <h2>People with access</h2>
+      <button class="icon-btn" type="button" data-close-share aria-label="Close">&times;</button>
+    </header>
+
+    <ul class="people" id="people">
+      <li class="person" data-owner>
+        <div class="avatar avatar--sm">{{ document.owner.first_name|slice:":1"|upper }}{{ document.owner.last_name|slice:":1"|upper }}</div>
+        <div class="person-main">
+          <strong>{{ document.owner.get_full_name|default:document.owner.username }}</strong>
+          <span>{{ document.owner.email }}</span>
+        </div>
+        <span class="person-role">Owner</span>
+      </li>
+      {% for share in shares %}
+      <li class="person" data-share-id="{{ share.id }}">
+        <div class="avatar avatar--sm">{{ share.user.first_name|slice:":1"|upper }}{{ share.user.last_name|slice:":1"|upper }}</div>
+        <div class="person-main">
+          <strong>{{ share.user.get_full_name|default:share.user.username }}</strong>
+          <span>{{ share.user.email }}</span>
+        </div>
+        <select class="person-role-select" data-permission-select>
+          <option value="view" {% if share.permission == 'view' %}selected{% endif %}>Can view</option>
+          <option value="edit" {% if share.permission == 'edit' %}selected{% endif %}>Can edit</option>
+        </select>
+        <button class="link-btn link-btn--danger" type="button" data-remove-share>Remove</button>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <form id="share-form" class="share-form" method="post" action="{% url 'share_add' document.id %}">
+      {% csrf_token %}
+      <label class="field">
+        <span>{{ share_form.identifier.label }}</span>
+        {{ share_form.identifier }}
+      </label>
+      <div class="share-form-row">
+        <label class="field">
+          <span>{{ share_form.permission.label }}</span>
+          {{ share_form.permission }}
+        </label>
+        <button class="btn btn--primary" type="submit">Give access</button>
+      </div>
+      <p class="form-error" id="share-error" hidden></p>
+    </form>
+
+    <p class="drawer-note">Anyone with access sees this document under "Shared with me". Only the owner can change access or delete it.</p>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.quilljs.com/2.0.3/quill.js"></script>
+<script src="{% static 'js/editor.js' %}"></script>
+{% endblock %}
