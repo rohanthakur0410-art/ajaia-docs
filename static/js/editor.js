@@ -43,7 +43,7 @@
       quill.clipboard.dangerouslyPasteHTML(initial, "silent");
     }
 
-    quill.on("text-change", function (source) {
+    quill.on("text-change", function (delta, oldDelta, source) {
       if (source !== "user") return;
       dirty = true;
       setState("dirty", "Unsaved changes");

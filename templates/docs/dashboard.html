@@ -65,18 +65,29 @@
       <ul class="doc-list">
         {% for kind, doc in rows %}
           <li>
-            <a class="doc-row" href="{% url 'document_detail' doc.id %}">
-              <div class="doc-row-main">
-                <span class="doc-title">{{ doc.title }}</span>
-                <span class="doc-preview">{{ doc.preview }}</span>
-              </div>
-              <div class="doc-row-meta">
-                <span class="badge {% if kind == 'shared' %}badge--shared{% else %}badge--owned{% endif %}">
-                  {% if kind == 'shared' %}Shared by {{ doc.owner.get_full_name|default:doc.owner.username }}{% else %}Owned{% endif %}
-                </span>
-                <time class="doc-time">{{ doc.updated_at|date:"j M, H:i" }}</time>
-              </div>
-            </a>
+            <div class="doc-row-wrap">
+              <a class="doc-row" href="{% url 'document_detail' doc.id %}" data-doc-link>
+                <div class="doc-row-main">
+                  <span class="doc-title" data-title>{{ doc.title }}</span>
+                  <span class="doc-preview">{{ doc.preview }}</span>
+                </div>
+                <div class="doc-row-meta">
+                  <span class="badge {% if kind == 'shared' %}badge--shared{% else %}badge--owned{% endif %}">
+                    {% if kind == 'shared' %}Shared by {{ doc.owner.get_full_name|default:doc.owner.username }}{% else %}Owned{% endif %}
+                  </span>
+                  <time class="doc-time">{{ doc.updated_at|date:"j M, H:i" }}</time>
+                </div>
+              </a>
+              {% if kind == 'owned' %}
+                <div class="row-menu" data-row-menu>
+                  <button type="button" class="row-menu-toggle" data-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Actions for {{ doc.title }}">&#8943;</button>
+                  <div class="row-menu-list" data-menu-list hidden>
+                    <button type="button" class="row-menu-item" data-rename-url="{% url 'document_rename' doc.id %}" data-current-title="{{ doc.title }}">Rename</button>
+                    <button type="button" class="row-menu-item row-menu-item--danger" data-delete-url="{% url 'document_delete' doc.id %}" data-doc-title="{{ doc.title }}">Delete</button>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
           </li>
         {% endfor %}
       </ul>
@@ -91,6 +102,23 @@
       </div>
     {% endif %}
   </main>
+</div>
+
+<div class="modal" id="delete-modal" hidden>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2>Delete this document?</h2>
+      <button class="icon-btn" type="button" data-close-delete aria-label="Close">&times;</button>
+    </header>
+    <p class="confirm-body"><strong id="delete-name"></strong> will be removed for everyone it is shared with. This cannot be undone.</p>
+    <form method="post" id="delete-form" action="">
+      {% csrf_token %}
+      <footer class="modal-foot">
+        <button class="btn btn--ghost" type="button" data-close-delete>Keep it</button>
+        <button class="btn btn--danger" type="submit">Delete document</button>
+      </footer>
+    </form>
+  </div>
 </div>
 
 <div class="modal" id="upload-modal" hidden>

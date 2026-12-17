@@ -115,6 +115,32 @@ class SharingTests(BaseCase):
         )
         self.assertEqual(share.status_code, 403)
 
+    def test_dashboard_offers_row_actions_only_on_owned_documents(self):
+        Share.objects.create(document=self.doc, user=self.viewer, permission="edit")
+        self.client.force_login(self.owner)
+        page = self.client.get(reverse("dashboard"))
+        self.assertContains(page, "data-delete-url")
+        self.assertContains(page, "data-rename-url")
+
+        # A document shared with someone must not offer them rename or delete.
+        self.client.force_login(self.viewer)
+        page = self.client.get(reverse("dashboard"))
+        self.assertContains(page, "Roadmap")
+        self.assertNotContains(page, "data-delete-url")
+        self.assertNotContains(page, "data-rename-url")
+
+    def test_only_the_owner_can_delete(self):
+        Share.objects.create(document=self.doc, user=self.editor, permission="edit")
+        self.client.force_login(self.editor)
+        response = self.client.post(reverse("document_delete", args=[self.doc.id]))
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Document.objects.filter(pk=self.doc.pk).exists())
+
+        self.client.force_login(self.owner)
+        response = self.client.post(reverse("document_delete", args=[self.doc.id]))
+        self.assertRedirects(response, reverse("dashboard"))
+        self.assertFalse(Document.objects.filter(pk=self.doc.pk).exists())
+
     def test_outsider_is_refused(self):
         self.client.force_login(self.outsider)
         response = self.client.get(reverse("document_detail", args=[self.doc.id]))
