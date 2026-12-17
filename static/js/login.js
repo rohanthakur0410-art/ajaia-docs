@@ -41,33 +41,53 @@
   // Copy a username and password in one tap.
   form.querySelectorAll(".demo-copy").forEach(function (button) {
     var original = button.textContent;
+    var timer = null;
+
+    function flash(label, ok) {
+      button.textContent = label;
+      button.classList.toggle("is-copied", ok);
+      button.classList.toggle("is-failed", !ok);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () {
+        button.textContent = original;
+        button.classList.remove("is-copied", "is-failed");
+      }, 1600);
+    }
+
+    // execCommand runs inside the click, so the feedback is immediate and true.
+    function copySynchronously(text) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "-1000px";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (error) {
+        ok = false;
+      }
+      document.body.removeChild(area);
+      return ok;
+    }
+
     button.addEventListener("click", function () {
       var text = button.dataset.copy || "";
-      var done = function () {
-        button.textContent = "Copied";
-        button.classList.add("is-copied");
-        window.setTimeout(function () {
-          button.textContent = original;
-          button.classList.remove("is-copied");
-        }, 1600);
-      };
-      var fallback = function () {
-        var area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        try { document.execCommand("copy"); } catch (e) {}
-        document.body.removeChild(area);
-        done();
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(fallback);
-      } else {
-        fallback();
+      if (copySynchronously(text)) {
+        flash("Copied", true);
+        return;
       }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          function () { flash("Copied", true); },
+          function () { flash("Press Ctrl+C", false); }
+        );
+        return;
+      }
+      flash("Press Ctrl+C", false);
     });
   });
 })();
