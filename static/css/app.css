@@ -512,8 +512,24 @@ a { color: inherit; text-decoration: none; }
 .editor-body .ql-editor a { color: var(--accent-deep); text-decoration: underline; }
 .editor-body .ql-editor.ql-blank::before { color: var(--ink-faint); font-style: normal; left: 0; }
 .editor-body--readonly { padding: 0; }
-.editor-body--readonly h1 { font-family: var(--font-serif); font-size: 30px; }
-.editor-body--readonly a { color: var(--accent-deep); }
+.editor-body--readonly h1,
+.editor-body--readonly h2,
+.editor-body--readonly h3 { font-family: var(--font-serif); margin: 22px 0 8px; letter-spacing: -0.015em; }
+.editor-body--readonly h1 { font-size: 30px; }
+.editor-body--readonly h2 { font-size: 23px; }
+.editor-body--readonly h3 { font-size: 19px; }
+.editor-body--readonly p { margin: 0 0 12px; }
+.editor-body--readonly ul,
+.editor-body--readonly ol { margin: 0 0 12px; padding-left: 26px; }
+.editor-body--readonly li { margin-bottom: 4px; }
+.editor-body--readonly blockquote {
+  border-left: 3px solid var(--line-strong);
+  margin: 0 0 12px;
+  padding: 2px 0 2px 16px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.editor-body--readonly a { color: var(--accent-deep); text-decoration: underline; }
 
 .save-error { margin: 16px 0 0; font-size: 13px; color: var(--danger); }
 
