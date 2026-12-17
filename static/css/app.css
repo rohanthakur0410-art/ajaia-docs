@@ -311,12 +311,34 @@ a { color: inherit; text-decoration: none; }
 .acct-copy.is-failed, .demo-copy.is-failed {
   border-color: #e6c3bd; background: #fdf3f1; color: var(--danger);
 }
+.acct-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+}
 .acct-person {
-  margin: 7px 0 0;
+  margin: 0;
   font-size: 11.5px;
   color: var(--ink-faint);
   line-height: 1.35;
+  min-width: 0;
 }
+.acct-fill {
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 10.5px;
+  letter-spacing: .02em;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 3px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.acct-fill:hover { background: rgba(26,25,23,.06); }
 .demo-note {
   display: flex;
   align-items: center;

@@ -53,13 +53,13 @@
       if (event.target.closest(".acct-copy")) return;
       fill(card);
     });
-    card.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
-        if (event.target.closest(".acct-copy")) return;
-        event.preventDefault();
+    var fillButton = card.querySelector(".acct-fill");
+    if (fillButton) {
+      fillButton.addEventListener("click", function (event) {
+        event.stopPropagation();
         fill(card);
-      }
-    });
+      });
+    }
   });
 
   // Copy controls. execCommand runs inside the click, so the feedback is immediate and true.
