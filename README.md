@@ -6,7 +6,8 @@ A small document editor: create a document, write in it with real formatting, im
 
 ## What it does
 
-- Create, rename, edit, and reopen documents. Autosave runs as you type; `Ctrl/Cmd + S` forces a save.
+- Create, rename, edit, and reopen documents. Autosave runs as you type, from the first keystroke on a brand-new document; `Ctrl/Cmd + S` forces a save.
+- Rename or delete any document you own straight from the dashboard list, through a small menu on the right of each row. Deleting asks for confirmation. Shared documents show no such menu.
 - Rich text: headings, bold, italic, underline, bulleted and numbered lists, quotes, links, clear formatting.
 - Import `.txt`, `.md` (`.markdown`) and `.docx` into a new editable document. Formatting the importer understands is kept: Markdown headings, lists, quotes, bold/italic, and Word heading styles, bullet and numbered lists, bold/italic/underline runs.
 - Sharing: every document has one owner. The owner grants another account "Can view" or "Can edit", can change that level, and can revoke it. The dashboard separates **Owned by me** from **Shared with me**.
@@ -28,11 +29,11 @@ Seeded by `python manage.py seed`. All three use the password `ajaia-demo`.
 
 | Account | Username | Sees |
 | --- | --- | --- |
-| Rohan Thakur | `rohan` | Owns two documents, one shared with him by Priya (can edit) and one by Arjun (can view) |
-| Priya Menon | `priya` | Owns one document, has edit access to Rohan's onboarding doc |
-| Arjun Rao | `arjun` | Owns one document, has view access to Rohan's onboarding doc |
+| Rohan Thakur | `rohan` | Owns three documents; has one shared by Priya (can edit) and one by Arjun (can view) |
+| Priya Menon | `priya` | Owns one document; has edit access to two of Rohan's |
+| Arjun Rao | `arjun` | Owns one document; has view access to one of Rohan's |
 
-To check the sharing split, sign in as `rohan` and switch to `priya` in a second window.
+The sign-in page lists these accounts on cards that label **Username** and **Password** separately, each with a copy button, and tapping a card fills both fields. To check the sharing split, sign in as `rohan` and switch to `priya` in a second window.
 
 ## Run it locally
 
@@ -54,7 +55,7 @@ Open http://127.0.0.1:8000 and sign in with one of the accounts above.
 python manage.py test docs
 ```
 
-14 tests cover the document lifecycle, sanitising saved HTML, share permissions in both directions, import of Markdown and Word files, rejection of unsupported and empty uploads, and sign-in.
+19 tests cover the document lifecycle, sanitising saved HTML, share permissions in both directions, import of Markdown and Word files, rejection of unsupported and empty uploads, sign-in, row-level rename and delete permissions, and that the failure message never reveals whether an account exists.
 
 ## Configuration
 

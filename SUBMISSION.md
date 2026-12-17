@@ -14,9 +14,11 @@ Password for all three: `ajaia-demo`
 
 | Username | Name | What to look at |
 | --- | --- | --- |
-| `rohan` | Rohan Thakur | Owns two documents; also has one shared by Priya (can edit) and one by Arjun (can view) |
-| `priya` | Priya Menon | Owns one document; has edit access to Rohan's onboarding doc |
-| `arjun` | Arjun Rao | Owns one document; has view access to Rohan's onboarding doc |
+| `rohan` | Rohan Thakur | Owns three documents; also has one shared by Priya (can edit) and one by Arjun (can view) |
+| `priya` | Priya Menon | Owns one document; has edit access to two of Rohan's |
+| `arjun` | Arjun Rao | Owns one document; has view access to one of Rohan's |
+
+These counts are what a reviewer sees on the live site at submission time. "Project Alpha – Team Workspace" on Rohan's dashboard is an imported Word document, kept as an example of the import flow.
 
 Fastest path through the sharing flow: sign in as `rohan`, open "Onboarding email rewrite", click **Share** to see the two people who already have access, change one level, add `arjun` again if you like. Then sign in as `arjun` in a second window and open the document from **Shared with me**.
 
@@ -26,28 +28,30 @@ Fastest path through the sharing flow: sign in as `rohan`, open "Onboarding emai
 - Create from the sidebar or the empty state; the new document opens immediately with the title in focus.
 - Rename by editing the title in the document; saves on blur or Enter.
 - Rich text: headings and subheadings, bold, italic, underline, bulleted list, numbered list, blockquote, link, clear formatting.
-- Autosave 1.2 seconds after typing stops, plus `Ctrl/Cmd + S`. The header reports the real state: saved with a timestamp, saving, unsaved, or failed with a retry button.
+- Autosave 1.2 seconds after typing stops, including on a brand-new document from its first keystroke, plus `Ctrl/Cmd + S`. The header reports the real state: saved with a timestamp, saving, unsaved, or failed with a retry button.
 - Reopen any document from the dashboard; formatting comes back exactly as saved.
+- Rename or delete from the dashboard list: each owned row has a small menu on the right. Rename edits the title in place; delete asks for confirmation and names the document. Shared rows show no menu, and the server refuses both actions for anyone but the owner.
 
 **2. File upload / import**
 - Import `.txt`, `.md` and `.docx` into a new editable document.
 - Markdown keeps headings, lists, quotes, bold, italic, inline code, fenced code blocks.
 - Word keeps heading styles, bullet and numbered lists, and bold/italic/underline runs.
 - Supported types and the 5 MB limit are stated in the import dialog and in the README.
-- Rejected inputs produce a specific message: unsupported type, empty file, oversized file, unreadable Word file.
+- Rejected inputs produce a specific message: unsupported type, empty file, oversized file, unreadable Word file. The dialog states the accepted types and the 5 MB limit next to the picker, and a failed import reports the actual reason rather than a generic network error.
 
 **3. Sharing**
 - Every document has one owner. The owner grants another account **Can view** or **Can edit**, changes the level, and revokes it.
 - The dashboard separates **Owned by me** from **Shared with me**, and each shared row names the owner.
 - View-only users get a read-only document and no Share control. Server-side checks return 403 for writes and for any share change attempted by a non-owner.
 - You cannot share with the owner, share twice, share with yourself, or share with an unknown account; each case gets its own message.
+- The sign-in page labels **Username** and **Password** separately on each review-account card, offers Copy username and Copy password, fills both fields when a card is tapped, and clears its failure message as soon as either field is edited. The failure message never says whether an account exists.
 
 **4. Persistence**
 - Documents, formatting and shares are stored server-side. A refresh, a new browser window and a restart of the app all keep them.
 - The deployed instance uses Postgres so data survives restarts.
 
 **5. Product and engineering quality**
-- 14 automated tests: `python manage.py test docs`.
+- 19 automated tests: `python manage.py test docs`.
 - Validation and error handling on titles, saves, shares, and uploads, with messages a user can act on.
 - Saved HTML passes an allowlist sanitiser, so stored markup is limited to what the editor can produce.
 - Setup instructions in the README; this file and the two notes below cover the reasoning.

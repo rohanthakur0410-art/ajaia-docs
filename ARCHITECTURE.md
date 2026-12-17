@@ -43,11 +43,13 @@ Access is answered in one place, `Document.permission_for(user)`, which returns 
 
 **HTML in the database, sanitised on the way in.** Storing editor HTML keeps formatting on reopen with no transformation step. Because the browser is not a trust boundary, every save passes through an allowlist sanitiser (`docs/sanitize.py`) that keeps only the tags the toolbar can produce and drops attributes, scripts and `javascript:` links.
 
-**Autosave with an explicit save path.** Text changes debounce to a save 1.2 seconds after typing stops; `Ctrl/Cmd + S` saves immediately. The save state in the header is honest: "Saved 14:32:07", "Saving…", "Unsaved changes", "Not saved" with a retry. A failed save never pretends to have worked.
+**Autosave with an explicit save path.** Quill's `text-change` event debounces to a save 1.2 seconds after typing stops, from the very first keystroke on a new document; `Ctrl/Cmd + S` saves immediately. The save state in the header is honest: "Saved 14:32:07", "Saving…", "Unsaved changes", "Not saved" with a retry. A failed save never pretends to have worked.
 
 **Import produces a new document, not an attachment.** The brief allows either. Importing into a document makes the imported file immediately useful and testable in one step, and it exercises the editor's HTML path. Attachments would have added an upload store, a download route and permission checks around files for a weaker demo.
 
 **Importer is a small deliberate subset.** Markdown: headings, lists, quotes, bold, italic, inline code, fenced code. Word: paragraph styles mapped to headings, bullet and numbered lists, and bold/italic/underline runs. The UI states the supported types and the 5 MB cap. Over-claiming fidelity would have been worse than a stated subset.
+
+**List-level actions belong to the owner.** Rename and delete sit on each dashboard row behind a small menu, and only for documents you own; a shared row shows no menu at all. Rename edits the title in place and saves on Enter or blur; delete opens a confirmation that names the document. The server enforces the same rule independently, so the hidden menu is convenience rather than the control.
 
 **Sharing is owner-granted, view or edit.** No link sharing, no anonymous access, no role hierarchy. Owner can grant, change level and revoke; only the owner can. Shared documents appear in a separate "Shared with me" list with the owner named, which is the visible distinction the brief asks for.
 
@@ -67,6 +69,7 @@ Each of these is a day, not an hour, and none is scored as required.
 ## Known limits
 
 - The importer does not preserve Word tables, images, colours or font sizes.
+- Rename and delete are only reachable from the dashboard list, not from inside a document.
 - Autosave is last-write-wins. Two people editing the same document at once will overwrite each other; there is no conflict detection or locking.
 - There is no email invitation: the owner must know the recipient's username or email.
 - No pagination on the dashboard. Fine for tens of documents, not thousands.
