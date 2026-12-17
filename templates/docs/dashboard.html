@@ -99,7 +99,7 @@
       <h2>Import a file</h2>
       <button class="icon-btn" type="button" data-close-upload aria-label="Close">&times;</button>
     </header>
-    <form id="upload-form" enctype="multipart/form-data">
+    <form id="upload-form" method="post" action="{% url 'upload' %}" enctype="multipart/form-data">
       {% csrf_token %}
       <label class="drop" id="drop">
         <input type="file" name="file" id="file-input" accept=".txt,.md,.markdown,.docx">

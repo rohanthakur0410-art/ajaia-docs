@@ -71,15 +71,31 @@
     submit.textContent = "Importing…";
     var body = new FormData();
     body.append("file", input.files[0]);
-    fetch(form.getAttribute("action") || window.location.pathname + "", {
+    var endpoint = form.getAttribute("action");
+    if (!endpoint) {
+      showError("The import form is missing its destination. Reload the page and try again.");
+      submit.disabled = false;
+      submit.textContent = "Import as document";
+      return;
+    }
+    fetch(endpoint, {
       method: "POST",
       headers: { "X-CSRFToken": csrf },
       body: body
     })
       .then(function (response) {
-        return response.json().then(function (data) {
-          return { ok: response.ok, data: data };
-        });
+        return response
+          .json()
+          .catch(function () {
+            throw new Error(
+              response.status === 403
+                ? "The page went stale. Reload and try the import again."
+                : "The server refused that import (" + response.status + ")."
+            );
+          })
+          .then(function (data) {
+            return { ok: response.ok, data: data };
+          });
       })
       .then(function (result) {
         if (result.ok && result.data.ok) {
@@ -88,8 +104,12 @@
         }
         showError((result.data && result.data.error) || "That import didn't work.");
       })
-      .catch(function () {
-        showError("Couldn't reach the server. Check your connection and try again.");
+      .catch(function (error) {
+        showError(
+          error && error.message
+            ? error.message
+            : "Couldn't reach the server. Check your connection and try again."
+        );
       })
       .then(function () {
         submit.disabled = false;

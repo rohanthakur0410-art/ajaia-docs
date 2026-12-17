@@ -185,6 +185,12 @@ class UploadTests(BaseCase):
         self.assertIn("<h1>Quarter plan</h1>", doc.content)
         self.assertIn("<ul><li>First bullet</li></ul>", doc.content)
 
+    def test_dashboard_import_form_posts_to_the_upload_endpoint(self):
+        # The dialog posts with fetch to the form's action; an empty action would
+        # send the file to the dashboard instead of the import view.
+        page = self.client.get(reverse("dashboard"))
+        self.assertContains(page, f'action="{reverse("upload")}"')
+
     def test_unsupported_type_and_empty_file_are_rejected(self):
         bad = io.BytesIO(b"%PDF-1.4")
         bad.name = "deck.pdf"
