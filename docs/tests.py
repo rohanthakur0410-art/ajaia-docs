@@ -233,8 +233,14 @@ class AuthTests(TestCase):
         self.assertNotContains(unknown_user, "No account")
         self.assertNotContains(unknown_user, "does not exist")
 
-    def test_sign_in_page_lists_review_accounts_as_copyable_rows(self):
+    def test_sign_in_page_labels_usernames_and_offers_copy_controls(self):
         page = self.client.get(reverse("login"))
         for handle in ("rohan", "priya", "arjun"):
             self.assertContains(page, f'data-username="{handle}"')
+            # The copy control carries the username only, never the password too.
+            self.assertContains(page, f'data-copy="{handle}"')
         self.assertContains(page, 'class="pw-toggle"')
+        self.assertContains(page, "Copy username")
+        self.assertContains(page, "Copy password")
+        # Nothing may copy a combined "user / password" string into one field.
+        self.assertNotContains(page, 'data-copy="rohan /')

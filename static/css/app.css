@@ -258,66 +258,80 @@ a { color: inherit; text-decoration: none; }
   color: var(--ink-faint);
   margin: 0 0 10px;
 }
-.demo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.demo-row {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-}
-.demo-fill {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 1px 12px;
-  text-align: left;
-  font: inherit;
-  background: #fdfcf8;
+.acct-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.acct-card {
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 9px 11px;
+  border-radius: 9px;
+  background: #fdfcf8;
+  padding: 10px 11px;
   cursor: pointer;
-  transition: border-color .12s ease, background .12s ease;
+  transition: border-color .12s ease, background .12s ease, box-shadow .12s ease;
 }
-.demo-fill:hover { border-color: var(--line-strong); background: #fbf8f0; }
-.demo-fill:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-.demo-who { display: block; line-height: 1.3; min-width: 0; }
-.demo-who strong { font-size: 13px; font-weight: 500; }
-.demo-desc {
-  grid-column: 1 / -1;
-  grid-row: 2;
+.acct-card:hover { border-color: var(--line-strong); background: #fbf8f0; }
+.acct-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.acct-line {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.acct-label {
+  font-size: 10px;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.acct-value {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acct-hint { font-size: 10.5px; color: var(--ink-faint); white-space: nowrap; }
+.acct-copy, .demo-copy {
+  font: inherit;
+  font-size: 10.5px;
+  letter-spacing: .02em;
+  color: var(--ink-soft);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.acct-copy:hover, .demo-copy:hover { background: rgba(26,25,23,.05); color: var(--ink); }
+.acct-copy.is-copied, .demo-copy.is-copied {
+  border-color: #b9d6c3; background: #eef6f0; color: var(--ok);
+}
+.acct-copy.is-failed, .demo-copy.is-failed {
+  border-color: #e6c3bd; background: #fdf3f1; color: var(--danger);
+}
+.acct-person {
+  margin: 7px 0 0;
   font-size: 11.5px;
   color: var(--ink-faint);
   line-height: 1.35;
 }
-.demo-cred {
-  display: inline-flex;
+.demo-note {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin: 12px 0 0;
+  line-height: 1.5;
+}
+.demo-note code {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 11.5px;
   color: var(--ink-soft);
-  white-space: nowrap;
-  flex: 0 0 auto;
 }
-.demo-sep { color: var(--line-strong); }
-.demo-copy {
-  flex: 0 0 auto;
-  font: inherit;
-  font-size: 11.5px;
-  color: var(--ink-soft);
-  background: #fff;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  padding: 0 11px;
-  cursor: pointer;
-  transition: background .12s ease, color .12s ease, border-color .12s ease;
-}
-.demo-copy:hover { background: rgba(26,25,23,.05); color: var(--ink); }
-.demo-copy.is-copied { border-color: #b9d6c3; background: #eef6f0; color: var(--ok); }
-.demo-copy.is-failed { border-color: #e6c3bd; background: #fdf3f1; color: var(--danger); }
-.demo-note { font-size: 12px; color: var(--ink-faint); margin: 12px 0 0; line-height: 1.5; }
 
 /* ---------------------------------------------------------------- app shell */
 
@@ -712,10 +726,12 @@ a { color: inherit; text-decoration: none; }
   }
   .auth-card h2 { font-size: 24px; }
   .auth-lede { font-size: 13px; margin-bottom: 16px; }
-  .demo-fill { grid-template-columns: 1fr; gap: 2px; padding: 10px 11px; }
-  .demo-cred { grid-column: 1; grid-row: 2; }
-  .demo-desc { grid-row: 3; }
-  .demo-cred { font-size: 11px; }
+  .acct-card { padding: 9px 10px; }
+  .acct-line { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 6px; }
+  .acct-value { font-size: 11.5px; }
+  .acct-hint { display: none; }
+  .acct-copy, .demo-copy { font-size: 10px; padding: 3px 7px; }
+  .acct-person { font-size: 11px; }
   .demo-copy { padding: 0 9px; }
   .demo-note { font-size: 11.5px; }
 }

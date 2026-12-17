@@ -22,7 +22,7 @@
     <form method="post" class="auth-card" id="signin-form" novalidate>
       {% csrf_token %}
       <h2>Sign in</h2>
-      <p class="auth-lede">Use one of the review accounts below, or tap an account to fill the form.</p>
+      <p class="auth-lede">Sign in with a username, not a person's name. Tap an account card to fill both fields.</p>
 
       <div class="auth-alert" id="auth-error" role="alert" {% if not form.non_field_errors %}hidden{% endif %}>
         <strong>Sign-in failed.</strong>
@@ -30,13 +30,13 @@
       </div>
 
       <label class="field">
-        <span>{{ form.username.label }}</span>
+        <span>Username</span>
         {{ form.username }}
         {% if form.username.errors %}<em class="field-error">{{ form.username.errors.0 }}</em>{% endif %}
       </label>
 
       <div class="field">
-        <label class="field-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        <label class="field-label" for="{{ form.password.id_for_label }}">Password</label>
         <div class="pw-wrap">
           {{ form.password }}
           <button type="button" class="pw-toggle" id="pw-toggle" aria-controls="{{ form.password.id_for_label }}" aria-pressed="false">Show</button>
@@ -48,33 +48,55 @@
 
       <div class="demo-accounts">
         <p class="demo-title">Review accounts</p>
-        <ul class="demo-list">
-          <li class="demo-row">
-            <button type="button" class="demo-fill" data-username="rohan" data-password="ajaia-demo">
-              <span class="demo-who"><strong>Rohan Thakur</strong></span>
-              <span class="demo-cred"><code>rohan</code><span class="demo-sep">·</span><code>ajaia-demo</code></span>
-              <span class="demo-desc">Owns two documents, has two shared with him</span>
-            </button>
-            <button type="button" class="demo-copy" data-copy="rohan / ajaia-demo" aria-label="Copy Rohan Thakur's username and password">Copy</button>
+
+        <ul class="acct-list">
+          <li class="acct-card" data-username="rohan" data-password="ajaia-demo" tabindex="0" role="button" aria-label="Fill the form with the rohan account">
+            <div class="acct-line">
+              <span class="acct-label">Username</span>
+              <code class="acct-value">rohan</code>
+              <button type="button" class="acct-copy" data-copy="rohan" aria-label="Copy the username rohan">Copy username</button>
+            </div>
+            <div class="acct-line">
+              <span class="acct-label">Password</span>
+              <code class="acct-value">ajaia-demo</code>
+              <span class="acct-hint">Fill form to use</span>
+            </div>
+            <p class="acct-person">Rohan Thakur · owns two documents, two shared with him</p>
           </li>
-          <li class="demo-row">
-            <button type="button" class="demo-fill" data-username="priya" data-password="ajaia-demo">
-              <span class="demo-who"><strong>Priya Menon</strong></span>
-              <span class="demo-cred"><code>priya</code><span class="demo-sep">·</span><code>ajaia-demo</code></span>
-              <span class="demo-desc">Owns one document, can edit Rohan's</span>
-            </button>
-            <button type="button" class="demo-copy" data-copy="priya / ajaia-demo" aria-label="Copy Priya Menon's username and password">Copy</button>
+
+          <li class="acct-card" data-username="priya" data-password="ajaia-demo" tabindex="0" role="button" aria-label="Fill the form with the priya account">
+            <div class="acct-line">
+              <span class="acct-label">Username</span>
+              <code class="acct-value">priya</code>
+              <button type="button" class="acct-copy" data-copy="priya" aria-label="Copy the username priya">Copy username</button>
+            </div>
+            <div class="acct-line">
+              <span class="acct-label">Password</span>
+              <code class="acct-value">ajaia-demo</code>
+              <span class="acct-hint">Fill form to use</span>
+            </div>
+            <p class="acct-person">Priya Menon · owns one document, can edit Rohan's</p>
           </li>
-          <li class="demo-row">
-            <button type="button" class="demo-fill" data-username="arjun" data-password="ajaia-demo">
-              <span class="demo-who"><strong>Arjun Rao</strong></span>
-              <span class="demo-cred"><code>arjun</code><span class="demo-sep">·</span><code>ajaia-demo</code></span>
-              <span class="demo-desc">Owns one document, can view Rohan's</span>
-            </button>
-            <button type="button" class="demo-copy" data-copy="arjun / ajaia-demo" aria-label="Copy Arjun Rao's username and password">Copy</button>
+
+          <li class="acct-card" data-username="arjun" data-password="ajaia-demo" tabindex="0" role="button" aria-label="Fill the form with the arjun account">
+            <div class="acct-line">
+              <span class="acct-label">Username</span>
+              <code class="acct-value">arjun</code>
+              <button type="button" class="acct-copy" data-copy="arjun" aria-label="Copy the username arjun">Copy username</button>
+            </div>
+            <div class="acct-line">
+              <span class="acct-label">Password</span>
+              <code class="acct-value">ajaia-demo</code>
+              <span class="acct-hint">Fill form to use</span>
+            </div>
+            <p class="acct-person">Arjun Rao · owns one document, can view Rohan's</p>
           </li>
         </ul>
-        <p class="demo-note">All three accounts share the same password. Sharing flows are easiest to check with two accounts in two browser windows.</p>
+
+        <p class="demo-note">
+          All three accounts share the same password, <code>ajaia-demo</code>.
+          <button type="button" class="demo-copy" data-copy="ajaia-demo" aria-label="Copy the password ajaia-demo">Copy password</button>
+        </p>
       </div>
     </form>
   </section>
